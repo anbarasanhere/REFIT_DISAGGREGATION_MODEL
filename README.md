@@ -1,16 +1,7 @@
 # REFIT Appliance Disaggregation
 
 ## Overview:
-We’re using real household electricity data to explore a simple question: can we estimate how much electricity a washing machine uses when we only look at the home’s total electricity meter?
-
-A step-by-step, reproducible analysis of REFIT electricity data. It audits
-and cleans raw House 1 readings, explores washing-machine activity across
-4 homes, and tests whether aggregate power can estimate washing-machine
-power in a previously unseen home.
-
-This is an explainable data-science project, not a production
-system. Each milestone has both a readable script and a Jupyter notebook for
-learning, inspection, and small-case testing.
+This project explores whether household electricity-meter readings can estimate a washing machine’s electricity use without using that appliance’s readings as model inputs. It audits and cleans raw REFIT data for House 1, then uses official cleaned data from four homes to explore usage and train and test a model. The results show promise for estimating overall washing-machine energy, but minute-level detection is weak. This is a reproducible proof of concept—not a production tool—and it has not proven that its off-peak washing recommendation reduces total electricity use.
 
 
 ## Data

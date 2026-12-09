@@ -9,8 +9,7 @@ and cleans raw House 1 readings, explores washing-machine activity across
 power in a previously unseen home.
 
 This is an explainable data-science project, not a production
-system. Each milestone has both a readable script and a Jupyter notebook for
-learning, inspection, and small-case testing.
+system. Each milestone has both a readable script and a Jupyter notebook for inspection, and small-case testing.
 
 
 ## Data

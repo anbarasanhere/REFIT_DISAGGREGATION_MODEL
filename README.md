@@ -9,7 +9,8 @@ and cleans raw House 1 readings, explores washing-machine activity across
 power in a previously unseen home.
 
 This is an explainable data-science project, not a production
-system. Each milestone has both a readable script and a Jupyter notebook for inspection, and small-case testing.
+system. Each milestone has both a readable script and a Jupyter notebook for
+learning, inspection, and small-case testing.
 
 
 ## Data
@@ -27,6 +28,25 @@ local files total more than 14 GB. Obtain the REFIT files separately and place
 them in the folders above. Small result summaries and figures are included;
 large one-minute cleaned CSV/Parquet intermediates are generated locally by
 the scripts and are not published.
+
+## Reproducible workflow and scope
+
+The project has two related data paths:
+
+1. **Raw-data preparation:** audit and clean the raw House 1 files. The source
+   files are read-only; the cleaning script writes separate outputs.
+2. **Appliance disaggregation:** explore and model washing-machine usage using
+   the official cleaned REFIT files. The model uses whole-home aggregate power
+   and features derived from it; appliance readings provide the target, not
+   model inputs.
+
+The model is trained on Houses 1 and 10, validated on House 2, and tested on
+held-out House 17. Scripts, milestone notebooks, shared configuration,
+declared dependencies, and tests make the steps repeatable. This is a
+small-scale proof of concept: raw-data cleaning is demonstrated on one home,
+and model evaluation covers four homes with one held-out test home. It is not
+a production-ready disaggregation service; see the [performance summary](#model-performance)
+and [detailed results](RESULTS.md).
 
 ## Setup
 
@@ -54,6 +74,41 @@ The audit and cleaning steps read raw House 1. EDA and modelling use official
 cleaned REFIT files. Generated tables and large intermediates are saved under
 `outputs/`.
 
+## Model performance
+
+The model uses whole-home aggregate readings and aggregate-derived features
+only. It was trained on Houses 1 and 10, validated on House 2, and evaluated
+on the held-out House 17. On 594,435 eligible test minutes, actual washing
+machine energy was 55.2538 kWh.
+
+| Test approach | MAE (W) | RMSE (W) | Predicted energy (kWh) | Active-load F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Always-off baseline | 5.577 | 92.429 | 0.0000 | 0.000 |
+| Hour-profile baseline | 22.400 | 94.222 | 173.5498 | 0.011 |
+| HistGradientBoosting model | 10.325 | 91.414 | 59.6019 | 0.233 |
+
+The trained model estimated total test energy about 7.9% above actual and
+improved on the hour-profile baseline. However, the always-off baseline had
+lower MAE because washing-machine readings are mostly inactive, and the
+model's active-load F1 shows that minute-level activity detection remains
+weak. This is a promising learning exercise, not a production-ready appliance
+detector. Active-load metrics use a 50 W threshold. See [full results](RESULTS.md)
+and the [held-out prediction plot](outputs/figures/model_actual_vs_predicted_24h.png)
+for details.
+
+## Potential savings use case and limitation
+
+The proposed opportunity is an opt-in insight suggesting off-peak washing.
+Shifting a wash may lower a customer's bill under a time-of-use tariff and
+reduce demand during grid peak hours, but changing the time alone does not
+necessarily reduce total electricity use.
+
+The project has not yet shown that customers use fewer kWh: it includes no
+customer intervention or control-group results. A pilot should compare
+participating and control households, track peak-hour washing share, and
+monitor kWh per observed wash day to test for real energy reduction. Given the
+model's low active-load F1, this remains a cautious pilot idea rather than a
+precise individual recommendation. See [the utility recommendation](Recommendation.md).
 
 ## Milestone notebooks
 
@@ -110,6 +165,9 @@ relying only on precomputed notebook results.
 
 ## AI tool disclosure
 
-An AI assistant using Copilot SDK in VS Code helped refine code and
-documentation, generate tests, and review outputs. All reported results were
-generated from the supplied data using the code in this repository.
+I developed this project through a planned, milestone-based cycle, guiding the
+scope and reviewing decisions at each stage. I used an AI assistant with
+Copilot SDK in VS Code to help refine code and documentation, generate tests,
+and review outputs. I checked the code and results with tests and data
+validation before documenting them. All reported results were generated from
+the supplied data using the code in this repository.
